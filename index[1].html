@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr"><head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Christmas in Luxembourg | Esri 3D</title>
+<script type="module" src="https://js.arcgis.com/5.2/"></script>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#071728;color:white}arcgis-scene{display:block;position:fixed;inset:0;width:100%;height:100%;filter:brightness(.78) saturate(.7) contrast(1.12)}.veil{position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(2,12,39,.52),rgba(3,20,58,.23) 45%,rgba(2,12,39,.45));z-index:1}.card{position:fixed;z-index:4;top:22px;left:22px;width:min(385px,calc(100vw - 44px));padding:23px;border:1px solid #ffffff55;border-radius:20px;background:#071c32e8;box-shadow:0 14px 45px #0007;backdrop-filter:blur(12px)}.tag{font-size:.7rem;letter-spacing:.15em;font-weight:800;color:#f6d38a}h1{font:normal clamp(1.8rem,4vw,2.6rem)/1.1 Georgia,serif;margin:12px 0}p{line-height:1.5;color:#e5edf7}.sign{color:#f6d38a;font-size:.9rem}.buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:17px}button{border:1px solid #ffffff66;background:#27455d;color:#fff;border-radius:10px;padding:10px 13px;font-weight:650;cursor:pointer}button.main{background:#a8253e}button:focus-visible{outline:3px solid #f8cf7d}.snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:3}.snow i{position:absolute;top:-20px;color:white;font-style:normal;animation:fall linear infinite;opacity:.85;text-shadow:0 0 8px #d6efff}@keyframes fall{to{transform:translate3d(35px,110vh,0)}}.footer{position:fixed;bottom:10px;right:10px;z-index:4;background:#081c30df;padding:7px 10px;border-radius:8px;font-size:.72rem}#show{display:none;position:fixed;z-index:5;bottom:12px;left:12px}@media(max-width:640px){.card{top:auto;bottom:10px;left:10px;width:calc(100vw - 20px);padding:15px;max-height:48vh;overflow:auto}.card p{font-size:.9rem;margin:7px 0}.footer{top:10px;bottom:auto;font-size:.64rem}}@media(prefers-reduced-motion:reduce){.snow i{display:none}}
+</style></head><body>
+<!-- Fresh 3D scene: no external Web Scene item or custom portal item required. -->
+<arcgis-scene id="map" basemap="gray-vector" ground="world-elevation" center="6.1975975,49.541237" zoom="18" tilt="52"><arcgis-zoom slot="top-right"></arcgis-zoom><arcgis-compass slot="top-right"></arcgis-compass></arcgis-scene>
+<div class="veil"></div><div class="snow" id="snow" aria-hidden="true"></div>
+<section class="card" id="card"><div class="tag">A LITTLE CHRISTMAS MAGIC · LUXEMBOURG</div><h1>Christmas in<br>Luxembourg 🎄</h1><p>Even the smallest place has its own Christmas magic.</p><p>Wishing you a Merry Christmas and a wonderful 2027!</p><div class="sign">Lionel Bach · Esri BeLux</div><div class="buttons"><button type="button" class="main" id="snowToggle">❄ Snow: on</button><button type="button" id="sleighToggle">🎅 Pause traîneau 3D</button><button type="button" id="hide">👁 Hide card</button></div><p id="layerStatus" role="status" style="font-size:.78rem;color:#f6d38a">Chargement de Firefly Imagery et des bâtiments 3D…</p></section><button type="button" id="show">🎄 Show card</button><div class="footer">Firefly Imagery · Bâtiments3D · ArcGIS Maps SDK 5.2</div>
+<script>
+const snow=document.getElementById('snow'),toggle=document.getElementById('snowToggle');let snowOn=!matchMedia('(prefers-reduced-motion: reduce)').matches;function renderSnow(){snow.replaceChildren();if(snowOn){const f=document.createDocumentFragment();for(let i=0;i<34;i++){const e=document.createElement('i');e.textContent=['❄','❅','❆'][Math.floor(Math.random()*3)];e.style.left=Math.random()*100+'%';e.style.fontSize=18+Math.random()*22+'px';e.style.animationDuration=8+Math.random()*13+'s';e.style.animationDelay=-Math.random()*20+'s';f.append(e)}snow.append(f)}toggle.textContent=snowOn?'❄ Snow: on':'❄ Snow: off';toggle.setAttribute('aria-pressed',String(snowOn))}toggle.addEventListener('click',()=>{snowOn=!snowOn;renderSnow()});document.getElementById('hide').addEventListener('click',()=>{document.getElementById('card').style.display='none';document.getElementById('show').style.display='block'});document.getElementById('show').addEventListener('click',()=>{document.getElementById('card').style.display='block';document.getElementById('show').style.display='none'});renderSnow();
+</script>
+<script type="module">
+const serviceUrl='https://tiles.arcgis.com/tiles/1WXsSdZFzziTTcic/arcgis/rest/services/B%C3%A2timents3D/SceneServer';
+const status=document.getElementById('layerStatus');
+try {
+  await customElements.whenDefined('arcgis-scene');
+  const sceneElement=document.getElementById('map');
+  await sceneElement.viewOnReady();
+  // Virtual lighting preserves readable 3D buildings; blue tint and dimming simulate a stylized night.
+  sceneElement.environment={
+    lighting:{type:'virtual'},
+    atmosphereEnabled:true,starsEnabled:true
+  };
+  const [SceneLayer,Basemap,TileLayer,GraphicsLayer,Graphic]=await globalThis.$arcgis.import(['@arcgis/core/layers/SceneLayer.js','@arcgis/core/Basemap.js','@arcgis/core/layers/TileLayer.js','@arcgis/core/layers/GraphicsLayer.js','@arcgis/core/Graphic.js']);
+  // Firefly is a 2D imagery basemap, displayed beneath the 3D SceneLayer.
+  const firefly=new TileLayer({url:'https://fly.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Firefly/MapServer'});
+  sceneElement.map.basemap=new Basemap({baseLayers:[firefly],title:'World Imagery (Firefly)'});
+  const buildings=new SceneLayer({url:serviceUrl,title:'Bâtiments3D · Construction3D'});
+  sceneElement.map.add(buildings);
+  await buildings.load();
+  // Administration communale de Weiler-la-Tour, 7 rue du Schlammestee.
+  // Coordinates sourced from a mapped place listing; verify final camera visually.
+  const target={longitude:6.1975975,latitude:49.541237};
+  async function focus(){await sceneElement.view.goTo({target:{type:'point',longitude:target.longitude,latitude:target.latitude,spatialReference:{wkid:4326}},scale:1700,tilt:52},{duration:1600})}
+  await focus();
+  status.textContent='✅ Ambiance de nuit stylisée sur la mairie de Weiler-la-Tour.';
+  // Actual georeferenced 3D glTF model. Keep santa_sleigh.glb next to index.html.
+  const flyLayer=new GraphicsLayer({title:'Traîneau 3D',elevationInfo:{mode:'relative-to-ground'}});
+  sceneElement.map.add(flyLayer);
+  // Model loading is handled by ArcGIS. A separate fetch may be blocked by hosting policy.
+  const modelUrl=new URL('santa_sleigh.glb',document.baseURI).href;
+  status.textContent='Bâtiments chargés. Chargement du traîneau 3D...';
+  const symbol={type:'point-3d',symbolLayers:[{type:'object',resource:{href:modelUrl},height:18,tilt:90,anchor:'center'}]};
+  const sleigh=new Graphic({geometry:{type:'point',longitude:6.1975975,latitude:49.541237,z:25,spatialReference:{wkid:4326}},symbol});
+  flyLayer.add(sleigh);
+  status.textContent='✅ Couche 3D chargée · orientation horizontale du traîneau à vérifier';
+  const btn=document.getElementById('sleighToggle');let running=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let elapsed=0,last=0;const duration=25000;
+  function draw(){const a=elapsed/duration*2*Math.PI;
+    sleigh.geometry={type:'point',longitude:6.1975975+.00016*Math.cos(a),latitude:49.541237+.00012*Math.sin(a),z:30+3*Math.sin(a*2),spatialReference:{wkid:4326}};
+    // Heading rotates the sleigh in the direction of flight.
+    symbol.symbolLayers[0].heading=(a*180/Math.PI+90)%360;
+    sleigh.symbol={...symbol,symbolLayers:[{...symbol.symbolLayers[0]}]};
+  }
+  function updateButton(){btn.textContent=running?'🎅 Pause traîneau 3D':'🎅 Lancer traîneau 3D'}
+  btn.addEventListener('click',()=>{running=!running;last=0;updateButton()});
+  document.addEventListener('visibilitychange',()=>{last=0});
+  function tick(now){if(running&&!document.hidden&&last)elapsed+=Math.min(80,now-last);last=now;draw();requestAnimationFrame(tick)}
+  updateButton();requestAnimationFrame(tick);
+
+}catch(e){console.error('Bâtiments3D:',e);status.textContent='⚠ Couche 3D non chargée : '+(e.message||String(e));}
+</script>
+</body></html>
