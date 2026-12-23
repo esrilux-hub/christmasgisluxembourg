@@ -42,14 +42,14 @@ try {
   // Model loading is handled by ArcGIS. A separate fetch may be blocked by hosting policy.
   const modelUrl=new URL('santa_sleigh.glb',document.baseURI).href;
   status.textContent='Bâtiments chargés. Chargement du traîneau 3D...';
-  const symbol={type:'point-3d',symbolLayers:[{type:'object',resource:{href:modelUrl},height:18,anchor:'bottom'}]};
+  const symbol={type:'point-3d',symbolLayers:[{type:'object',resource:{href:modelUrl},height:18,tilt:90,anchor:'center'}]};
   const sleigh=new Graphic({geometry:{type:'point',longitude:6.1975975,latitude:49.541237,z:25,spatialReference:{wkid:4326}},symbol});
   flyLayer.add(sleigh);
-  status.textContent='✅ Couche 3D chargée · traîneau ajouté (vérifier son rendu)';
+  status.textContent='✅ Couche 3D chargée · orientation horizontale du traîneau à vérifier';
   const btn=document.getElementById('sleighToggle');let running=!matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let elapsed=0,last=0;const duration=22000;
+  let elapsed=0,last=0;const duration=25000;
   function draw(){const a=elapsed/duration*2*Math.PI;
-    sleigh.geometry={type:'point',longitude:6.1975975+.00016*Math.cos(a),latitude:49.541237+.00012*Math.sin(a),z:25+12*Math.sin(a*2),spatialReference:{wkid:4326}};
+    sleigh.geometry={type:'point',longitude:6.1975975+.00016*Math.cos(a),latitude:49.541237+.00012*Math.sin(a),z:30+3*Math.sin(a*2),spatialReference:{wkid:4326}};
     // Heading rotates the sleigh in the direction of flight.
     symbol.symbolLayers[0].heading=(a*180/Math.PI+90)%360;
     sleigh.symbol={...symbol,symbolLayers:[{...symbol.symbolLayers[0]}]};
